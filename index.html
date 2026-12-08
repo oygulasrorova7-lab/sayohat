@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rasm ichidagi sir — topqirlar o‘yini</title>
+<style>
+:root{--green:#287b58;--dark:#183b2d;--cream:#fffaf0;--gold:#ffc85a;--muted:#e8f1e9}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial, sans-serif;background:linear-gradient(135deg,#e7f4e8,#fff6df);color:var(--dark);min-height:100vh}
+button,input{font:inherit}
+.screen{display:none;min-height:100vh;padding:28px 18px}
+.screen.active{display:flex;align-items:center;justify-content:center}
+.panel{width:min(980px,100%);background:#fff;border-radius:28px;padding:30px;box-shadow:0 18px 55px #214b321c}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(30px,5vw,48px);margin-bottom:10px}
+.subtitle{color:#61766a;font-size:17px;line-height:1.55}
+.primary{border:0;border-radius:16px;padding:15px 25px;background:var(--green);color:white;font-weight:700;cursor:pointer;box-shadow:0 5px 0 #19563c;transition:.15s}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.06)}
+input{width:min(380px,100%);padding:15px 17px;border:2px solid #d9e8dc;border-radius:14px;outline:none;margin:12px 0 18px}
+input:focus{border-color:var(--green)}
+.badge{display:inline-block;background:#eaf5eb;color:var(--green);padding:8px 13px;border-radius:30px;font-weight:700;margin-bottom:16px}
+.game{width:min(1250px,100%);display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.game-main,.side{background:white;border-radius:24px;padding:18px;box-shadow:0 12px 35px #214b3215}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.timer{font-weight:800;font-size:21px;background:#fff2d2;color:#875900;padding:10px 16px;border-radius:14px}
+.progress{height:9px;background:#e8eee9;border-radius:20px;overflow:hidden;margin:12px 0 16px}
+.bar{height:100%;width:100%;background:linear-gradient(90deg,#4ba878,#b0d96c);transition:width 1s linear}
+.picture-wrap{position:relative;width:min(100%,610px);margin:auto;line-height:0;overflow:hidden;border-radius:16px;border:3px solid #e5eee5}
+.picture-wrap img{display:block;width:100%;height:auto}
+.hotspot{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:42%;background:transparent;cursor:pointer;padding:0;z-index:3;touch-action:manipulation}
+.hotspot:focus-visible{outline:3px solid #ffbf3f}
+.hotspot.found{pointer-events:none}
+.side h2{font-size:22px;margin-bottom:6px}
+.side .hint{color:#6c7c72;font-size:14px;line-height:1.4}
+.item-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.item{position:relative;display:flex;align-items:center;justify-content:center;padding:5px;border-radius:12px;background:#f4f8f3;min-height:64px}.item img{width:76px;height:54px;object-fit:contain;display:block;border-radius:8px;margin:auto}.item .tick{position:absolute;right:5px;top:5px;background:#fff;border-radius:50%;box-shadow:0 1px 5px #0002}
+.tick{width:24px;height:24px;border:2px solid #c8d8cb;border-radius:50%;display:grid;place-items:center;color:white;flex:none}
+.item.done{background:#e8f6eb;color:#287b58}
+.item.done .tick{background:#2e9b62;border-color:#2e9b62}
+.item.done .tick:after{content:"✓";font-weight:900}
+.note{font-size:13px;color:#718176;line-height:1.4;margin-top:14px}
+.finish{width:100%;margin-top:16px}
+.results{width:min(850px,100%);background:#fff;border-radius:26px;padding:28px;box-shadow:0 18px 55px #214b321c}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.result-box{padding:17px;border-radius:16px;background:#f3f8f2}
+.result-box h3{margin:0 0 8px}
+.result-box ul{padding-left:20px;margin:0;line-height:1.8}
+.missed{color:#c23d36}
+.found{color:#24834e}
+.result-picture{position:relative;width:min(100%,420px);margin:18px auto 0;line-height:0}
+.result-picture img{width:100%;border-radius:14px;border:2px solid #e5eee5}
+.ring{position:absolute;border:4px solid #ed3434;border-radius:50%;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #fff9}
+.score{font-size:34px;font-weight:900;color:var(--green)}
+@media(max-width:800px){.game{grid-template-columns:1fr}.side{order:2}.game-main{order:1}.panel{padding:22px}.screen{padding:14px}.result-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section id="welcome" class="screen active">
+ <div class="panel">
+  <span class="badge">🔎 TOPQIRLIK VA KUZATUVCHANLIK O‘YINI</span>
+  <h1>Rasm ichidagi sir</h1>
+  <p class="subtitle">Manzaraga diqqat bilan qarang va yon tomondagi ro‘yxatda berilgan buyumlarni rasmdan toping. Topgan buyumingiz ustiga bosing — ro‘yxatda belgi paydo bo‘ladi!</p>
+  <p><b>O‘yin vaqti: 2 daqiqa</b> · 13 ta buyum</p>
+  <button class="primary" onclick="showName()">O‘yinni boshlash →</button>
+ </div>
+</section>
+<section id="nameScreen" class="screen">
+ <div class="panel">
+  <span class="badge">O‘YINCHINI RO‘YXATGA OLISH</span>
+  <h1>Ismingiz nima?</h1>
+  <p class="subtitle">Natijalar oynasida sizga ismingiz bilan murojaat qilamiz.</p>
+  <input id="playerName" maxlength="24" placeholder="Ismingizni kiriting..." autocomplete="off">
+  <br><button class="primary" onclick="startGame()">Sarguzashtni boshlash →</button>
+ </div>
+</section>
+<section id="gameScreen" class="screen">
+ <div class="game">
+  <main class="game-main">
+   <div class="topline"><div><span class="badge">1-BOSQICH · KUZATUVCHANLIK</span><h2 style="margin:0">Kerakli buyumlarni toping!</h2></div><div class="timer" id="timer">02:00</div></div>
+   <div class="progress"><div class="bar" id="bar"></div></div>
+   <div class="picture-wrap" id="pictureWrap">
+    <img src="manzara.jpg" alt="Bolalar tabiat qo‘ynida dam olayotgan rangli manzara">
+   </div>
+   <p class="note">Maslahat: rasmni yaxshilab kuzating. Har bir topilgan buyum uchun ro‘yxatda yashil belgi chiqadi.</p>
+  </main>
+  <aside class="side">
+   <h2>Topilishi kerak</h2><p class="hint">Buyum topilgach, uning yonida ✓ belgisi paydo bo‘ladi.</p>
+   <ul class="item-list" id="itemList"></ul>
+   <button class="primary finish" onclick="endGame('manual')">O‘yinni yakunlash</button>
+   <p class="note">Vaqt tugasa, o‘yin avtomatik yakunlanadi.</p>
+  </aside>
+ </div>
+</section>
+<section id="resultScreen" class="screen">
+ <div class="results">
+  <span class="badge">O‘YIN YAKUNLANDI</span>
+  <h1 id="resultTitle">Barakalla!</h1>
+  <p class="subtitle" id="resultText"></p>
+  <div class="score" id="score"></div>
+  <div class="result-grid">
+   <div class="result-box"><h3 class="found">✓ Topilgan buyumlar</h3><ul id="foundList"></ul></div>
+   <div class="result-box"><h3 class="missed">✕ Topilmagan buyumlar</h3><ul id="missedList"></ul></div>
+  </div>
+  <h2>Topilmagan buyumlarning rasmdagi joyi</h2>
+  <p class="subtitle">Qizil aylanalar topilmay qolgan buyumlarning taxminiy joyini ko‘rsatadi.</p>
+  <div class="result-picture" id="resultPicture"><img src="manzara.jpg" alt="O‘yin rasmi"></div>
+  <br><button class="primary" onclick="location.reload()">Qayta o‘ynash ↻</button>
+ </div>
+</section>
+<script>
+const targets = [
+ {id:'lantern',name:'Chiroq',icon:'chiroq.jpg',x:16.5,y:48.5,w:15,h:14},
+ {id:'backpack',name:'Ryukzak',icon:'ryukzak.jpg',x:13.5,y:40.5,w:18,h:16},
+ {id:'acorn',name:'Yong‘oq',icon:'yongoq.jpg',x:29.0,y:15.5,w:12,h:11},
+ {id:'mushroom',name:'Qo‘ziqorin',icon:'qoziqorin.jpg',x:8.0,y:81.5,w:15,h:15},
+ {id:'bird',name:'Qush',icon:'qush.jpg',x:4.5,y:18.5,w:13,h:12},
+ {id:'boat',name:'Qayiq',icon:'qayiq.jpg',x:66.0,y:27.0,w:15,h:13},
+ {id:'fire',name:'Olov',icon:'gulxan.jpg',x:56.0,y:58.0,w:19,h:18},
+ {id:'cup',name:'Krujka',icon:'krujka.jpg',x:75.5,y:61.0,w:14,h:13},
+ {id:'frog',name:'Qurbaqa',icon:'qurbaqa.jpg',x:83.5,y:87.0,w:16,h:15},
+ {id:'binoculars',name:'Durbin',icon:'durbin.jpg',x:90.0,y:65.5,w:18,h:14},
+ {id:'snail',name:'Shilliqqurt',icon:'shilliqqurt.jpg',x:43.5,y:91.0,w:16,h:12},
+ {id:'apple',name:'Olma',icon:'olma.jpg',x:14.0,y:78.0,w:16,h:14},
+ {id:'compass',name:'Kompas',icon:'kompas.jpg',x:58.0,y:71.5,w:15,h:13}
+];
+let found = new Set(), remaining = 120, interval;
+const $ = id => document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function showName(){show('nameScreen');$('playerName').focus()}
+function startGame(){
+ const name=$('playerName').value.trim();
+ if(!name){$('playerName').focus();$('playerName').placeholder='Avval ismingizni kiriting!';return}
+ window.player=name;found.clear();remaining=120;
+ $('itemList').innerHTML='';
+ targets.forEach(t=>{
+  const li=document.createElement('li');li.className='item';li.id='li-'+t.id;
+  li.innerHTML='<img src="icons/'+t.icon+'" alt="'+t.name+'"><span class="tick" aria-label="Topildi"></span>';$('itemList').appendChild(li);
+ });
+ const wrap=$('pictureWrap');wrap.querySelectorAll('.hotspot').forEach(x=>x.remove());
+ targets.forEach(t=>{
+  const b=document.createElement('button');b.className='hotspot';b.type='button';
+  b.style.left=t.x+'%';b.style.top=t.y+'%';b.style.width=t.w+'%';b.style.height=t.h+'%';
+  b.setAttribute('aria-label',t.name);b.title=t.name;b.onclick=()=>markFound(t.id);
+  wrap.appendChild(b);
+ });
+ updateTimer();show('gameScreen');clearInterval(interval);interval=setInterval(tick,1000);
+}
+function markFound(id){
+ if(found.has(id))return;
+ found.add(id);$('li-'+id).classList.add('done');
+ const t=targets.find(x=>x.id===id);
+ const btn=[...$('pictureWrap').querySelectorAll('.hotspot')].find(b=>b.getAttribute('aria-label')===t.name);
+ if(btn)btn.classList.add('found');
+ if(found.size===targets.length)endGame('all');
+}
+function tick(){remaining--;updateTimer();if(remaining<=0)endGame('time')}
+function updateTimer(){
+ const m=Math.floor(remaining/60),s=remaining%60;
+ $('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+ $('bar').style.width=(remaining/120*100)+'%';
+}
+function endGame(reason){
+ if(!$('gameScreen').classList.contains('active'))return;
+ clearInterval(interval);
+ const missed=targets.filter(t=>!found.has(t.id)),got=targets.filter(t=>found.has(t.id));
+ $('resultTitle').textContent='Barakalla, '+(window.player||'topqir')+'!';
+ $('resultText').textContent=reason==='time'?'Ajratilgan vaqt tugadi. Natijangiz bilan tanishing!':reason==='all'?'Barcha buyumlarni topdingiz! Ajoyib natija!':'O‘yinni yakunladingiz. Mana sizning natijangiz.';
+ $('score').textContent=found.size+' / '+targets.length+' ta buyum topildi';
+ $('foundList').innerHTML=got.length?got.map(t=>'<li>'+t.name+'</li>').join(''):'<li>Hozircha topilmadi</li>';
+ $('missedList').innerHTML=missed.length?missed.map(t=>'<li>'+t.name+'</li>').join(''):'<li>Topilmagan buyum yo‘q!</li>';
+ const rp=$('resultPicture');rp.querySelectorAll('.ring').forEach(x=>x.remove());
+ missed.forEach(t=>{const ring=document.createElement('span');ring.className='ring';ring.style.left=t.x+'%';ring.style.top=t.y+'%';ring.style.width=t.w+'%';ring.style.height=t.h+'%';rp.appendChild(ring)});
+ show('resultScreen');
+}
+$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')startGame()});
+</script>
+</body>
+</html>
